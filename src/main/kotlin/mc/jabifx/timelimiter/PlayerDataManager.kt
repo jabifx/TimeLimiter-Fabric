@@ -1,0 +1,143 @@
+package mc.jabifx.timelimiter
+
+import java.util.*
+import java.io.File
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import net.minecraft.server.network.ServerPlayerEntity
+import net.minecraft.text.Text
+
+data class PlayerData(
+    var remainingSeconds: Long,
+    var paused: Boolean = false
+)
+
+object PlayerDataManager {
+    private val gson = Gson()
+    private val file = File("config/TimeLimiter/players.json")
+
+    private val playerData: MutableMap<UUID, PlayerData> = mutableMapOf()
+
+    fun load() {
+        if (!file.exists()) {
+            file.parentFile.mkdirs()
+            save()
+            return
+        }
+
+        val type = object : TypeToken<MutableMap<UUID, PlayerData>>() {}.type
+        file.reader().use {
+            val loaded = gson.fromJson<MutableMap<UUID, PlayerData>>(it, type)
+            playerData.clear()
+            if (loaded != null) playerData.putAll(loaded)
+        }
+    }
+
+    fun save() {
+        file.writer().use {
+            gson.toJson(playerData, it)
+        }
+    }
+
+    fun get(uuid: UUID): PlayerData? = playerData[uuid]
+
+    fun getOrCreate(uuid: UUID): PlayerData {
+        return playerData.getOrPut(uuid) {
+            PlayerData(
+                remainingSeconds = ConfigManager.config.dailyTime.toLong()
+            )
+        }
+    }
+
+    fun set(uuid: UUID, data: PlayerData) {
+        playerData[uuid] = data
+    }
+
+    fun all(): Map<UUID, PlayerData> = playerData
+
+    fun resetPlayer(uuid: UUID) {
+        val data = playerData.getOrPut(uuid) {
+            PlayerData(ConfigManager.config.dailyTime.toLong())
+        }
+        data.remainingSeconds = ConfigManager.config.dailyTime.toLong()
+        playerData[uuid] = data
+        save()
+    }
+
+    fun resetAll() {
+        for ((uuid, data) in playerData) {
+            data.remainingSeconds = ConfigManager.config.dailyTime.toLong()
+        }
+        save()
+    }
+
+    fun addTime(uuid: UUID, amount: Long) {
+        val data = playerData.getOrPut(uuid) {
+            PlayerData(ConfigManager.config.dailyTime.toLong())
+        }
+        data.remainingSeconds += amount
+        if (data.remainingSeconds < 0) data.remainingSeconds = 0
+        playerData[uuid] = data
+        save()
+    }
+
+    fun removeTime(uuid: UUID, amount: Long) {
+        val data = playerData.getOrPut(uuid) {
+            PlayerData(ConfigManager.config.dailyTime.toLong())
+        }
+        data.remainingSeconds -= amount
+        if (data.remainingSeconds < 0) data.remainingSeconds = 0
+        playerData[uuid] = data
+        save()
+    }
+
+
+    fun handleTimeCheck(player: ServerPlayerEntity, data: PlayerData) {
+        if (data.remainingSeconds <= 0L) {
+            player.networkHandler.disconnect(Text.of(ConfigManager.config.outOfTime))
+            BossBarManager.remove(player)
+        }
+        else {
+            BossBarManager.update(
+                player,
+                data.remainingSeconds,
+                ConfigManager.config.dailyTime.toLong()
+            )
+        }
+    }
+
+    fun pause(uuid: UUID) {
+        val data = playerData[uuid] ?: return
+        if (!data.paused) {
+            data.paused = true
+            playerData[uuid] = data
+        }
+    }
+
+    fun resume(uuid: UUID) {
+        val data = playerData[uuid] ?: return
+        if (data.paused) {
+            data.paused = false
+            playerData[uuid] = data
+        }
+    }
+
+    fun pauseAll() {
+        for ((uuid, data) in playerData) {
+            if (!data.paused) {
+                data.paused = true
+                playerData[uuid] = data
+            }
+        }
+    }
+
+    fun resumeAll() {
+        for ((uuid, data) in playerData) {
+            if (data.paused) {
+                data.paused = false
+                playerData[uuid] = data
+            }
+        }
+    }
+
+}

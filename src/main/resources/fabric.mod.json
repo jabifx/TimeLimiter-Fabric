@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "timelimiter",
+  "version": "${version}",
+  "name": "TimeLimiter",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/timelimiter/icon.png",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "mc.jabifx.timelimiter.Timelimiter"
+    ]
+  },
+  "mixins": [
+    "timelimiter.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-language-kotlin": ">=${kotlin_loader_version}",
+    "fabric": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
