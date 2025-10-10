@@ -1,4 +1,4 @@
-package mc.jabifx.timelimiter
+package mc.jabifx.timelimiter.data
 
 import java.nio.file.*
 import kotlinx.serialization.*
@@ -10,20 +10,21 @@ data class ModConfig(
     val timezone: String = "UTC",
     val resetTime: String = "00:00",
     val dailyTime: Int = 10800,
+    val maxHours: Int = 20,
     val barColor: String = "RED",
     val barStyle: String = "NOTCHED_10",
     val commandPrefix: String = "tl",
     val outOfTime: String = "§c¡Ya no te queda tiempo de juego por hoy!",
-    val barFormat: String = "💀 §fTiempo de juego: §e%HH%:%MM%:%SS%",
-    val baseCommandMessage: String = "§f⏰ Reinicio diario a las §e%RESET_TIME%§f, queda §e%TIME_LEFT%",
-    val checkCommandMessage: String = "§fJugador §e%PLAYER% §ftiene §e%TIME_LEFT% §bde tiempo restante.",
-    val resetPlayerMessage: String = "§fTiempo reiniciado para §e%PLAYER%§f.",
-    val resetAllMessage: String = "§fTiempo reiniciado para §e todos los jugadores§f.",
-    val addTimeMessage: String = "§fSe añadieron §e%AMOUNT% §fsegundos a §e%PLAYER%§f.",
-    val removeTimeMessage: String = "§cSe removieron §e%AMOUNT% §fsegundos de §e%PLAYER%§f.",
-    val pauseMessage: String = "§fJugador §e%PLAYER% §fha sido pausado.",
+    val barFormat: String = "💀 §fTiempo de juego: §l§b%HH%:%MM%:%SS%",
+    val baseCommandMessage: String = "§f⏰ Reinicio diario a las §l§b%RESET_TIME%§f, queda §l§b%TIME_LEFT%",
+    val checkCommandMessage: String = "§fJugador §l§b%PLAYER% §ftiene §l§b%TIME_LEFT% §fde tiempo restante.",
+    val resetPlayerMessage: String = "§fTiempo reiniciado para §l§b%PLAYER%§f.",
+    val resetAllMessage: String = "§fTiempo reiniciado para todos los jugadores.",
+    val addTimeMessage: String = "§fSe añadieron §l§b%AMOUNT% §fsegundos a §l§b%PLAYER%§f.",
+    val removeTimeMessage: String = "§cSe removieron %AMOUNT% segundos de %PLAYER%§f.",
+    val pauseMessage: String = "§fJugador §l§b%PLAYER% §fha sido pausado.",
     val pauseAllMessage: String = "§fTodos los jugadores han sido pausados.",
-    val resumeMessage: String = "§fJugador §e%PLAYER% §fha sido reanudado.",
+    val resumeMessage: String = "§fJugador §l§b%PLAYER% §fha sido reanudado.",
     val resumeAllMessage: String = "§fTodos los jugadores han sido reanudados."
 )
 

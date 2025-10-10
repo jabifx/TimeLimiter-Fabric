@@ -1,5 +1,7 @@
 package mc.jabifx.timelimiter
 
+import mc.jabifx.timelimiter.data.ConfigManager
+
 object Formatter {
     fun formatTime(format: String, totalSeconds: Long): String {
         val hours = totalSeconds / 3600
@@ -64,5 +66,4 @@ object Formatter {
 
         return msg
     }
-
 }

@@ -8,19 +8,35 @@
   "contact": {},
   "license": "All-Rights-Reserved",
   "icon": "assets/timelimiter/icon.png",
-  "environment": "server",
+  "environment": "*",
+
   "entrypoints": {
     "main": [
       "mc.jabifx.timelimiter.Timelimiter"
+    ],
+    "client": [
+      {
+        "adapter": "kotlin",
+        "value": "mc.jabifx.timelimiter.client.TimelimiterClient"
+      }
     ]
   },
+
   "mixins": [
-    "timelimiter.mixins.json"
+    "timelimiter.mixins.json",
+    {
+      "config": "timelimiter.client.mixins.json",
+      "environment": "client"
+    }
   ],
+
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-language-kotlin": ">=${kotlin_loader_version}",
     "fabric": "*",
     "minecraft": "${minecraft_version}"
+  },
+  "suggests": {
+    "owo-lib": "*"
   }
 }

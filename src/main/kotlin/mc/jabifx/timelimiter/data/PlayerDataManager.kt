@@ -1,15 +1,17 @@
-package mc.jabifx.timelimiter
+package mc.jabifx.timelimiter.data
 
 import java.util.*
 import java.io.File
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import mc.jabifx.timelimiter.players.BossBarManager
 import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.text.Text
 
 data class PlayerData(
     var remainingSeconds: Long,
-    var paused: Boolean = false
+    var paused: Boolean = false,
+    var name: String
 )
 
 object PlayerDataManager {
@@ -39,25 +41,29 @@ object PlayerDataManager {
         }
     }
 
+    fun setTime(uuid: UUID, timeSeconds: Long) {
+        val data = playerData[uuid] ?: return
+        data.remainingSeconds = timeSeconds.coerceAtLeast(0)
+        save()
+    }
+
+
     fun get(uuid: UUID): PlayerData? = playerData[uuid]
 
-    fun getOrCreate(uuid: UUID): PlayerData {
+    fun getOrCreate(uuid: UUID, name: String): PlayerData {
         return playerData.getOrPut(uuid) {
             PlayerData(
-                remainingSeconds = ConfigManager.config.dailyTime.toLong()
+                remainingSeconds = ConfigManager.config.dailyTime.toLong(),
+                name = name
             )
         }
     }
 
-    fun set(uuid: UUID, data: PlayerData) {
-        playerData[uuid] = data
-    }
-
     fun all(): Map<UUID, PlayerData> = playerData
 
-    fun resetPlayer(uuid: UUID) {
+    fun resetPlayer(uuid: UUID, name: Text) {
         val data = playerData.getOrPut(uuid) {
-            PlayerData(ConfigManager.config.dailyTime.toLong())
+            PlayerData(ConfigManager.config.dailyTime.toLong(), name = name.toString())
         }
         data.remainingSeconds = ConfigManager.config.dailyTime.toLong()
         playerData[uuid] = data
@@ -71,9 +77,9 @@ object PlayerDataManager {
         save()
     }
 
-    fun addTime(uuid: UUID, amount: Long) {
+    fun addTime(uuid: UUID, name: Text, amount: Long) {
         val data = playerData.getOrPut(uuid) {
-            PlayerData(ConfigManager.config.dailyTime.toLong())
+            PlayerData(ConfigManager.config.dailyTime.toLong(), name = name.toString())
         }
         data.remainingSeconds += amount
         if (data.remainingSeconds < 0) data.remainingSeconds = 0
@@ -81,9 +87,9 @@ object PlayerDataManager {
         save()
     }
 
-    fun removeTime(uuid: UUID, amount: Long) {
+    fun removeTime(uuid: UUID, name: Text, amount: Long) {
         val data = playerData.getOrPut(uuid) {
-            PlayerData(ConfigManager.config.dailyTime.toLong())
+            PlayerData(ConfigManager.config.dailyTime.toLong(), name = name.toString())
         }
         data.remainingSeconds -= amount
         if (data.remainingSeconds < 0) data.remainingSeconds = 0
@@ -139,5 +145,7 @@ object PlayerDataManager {
             }
         }
     }
+
+    fun getAllPlayerUuids(): Set<UUID> = playerData.keys
 
 }

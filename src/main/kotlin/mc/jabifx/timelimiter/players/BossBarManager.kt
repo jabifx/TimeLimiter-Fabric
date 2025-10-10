@@ -1,5 +1,7 @@
-package mc.jabifx.timelimiter
+package mc.jabifx.timelimiter.players
 
+import mc.jabifx.timelimiter.Formatter
+import mc.jabifx.timelimiter.data.ConfigManager
 import net.minecraft.entity.boss.BossBar
 import net.minecraft.entity.boss.ServerBossBar
 import net.minecraft.server.network.ServerPlayerEntity

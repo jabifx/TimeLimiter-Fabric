@@ -1,5 +1,7 @@
-package mc.jabifx.timelimiter
+package mc.jabifx.timelimiter.players
 
+import mc.jabifx.timelimiter.data.ConfigManager
+import mc.jabifx.timelimiter.data.PlayerDataManager
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import java.time.ZonedDateTime
 
@@ -18,29 +20,23 @@ object TickHandler {
 
             for (player in server.playerManager.playerList) {
                 val uuid = player.uuid
-                val data = PlayerDataManager.getOrCreate(uuid)
+                val data = PlayerDataManager.getOrCreate(uuid, player.name.toString())
 
-                if (data.paused) continue // mensaje custom de pausado?
-
-                // ⏳ Reducir tiempo normal
-                if (data.remainingSeconds > 0) {
-                    data.remainingSeconds--
-                    PlayerDataManager.set(uuid, data)
-                }
+                if (data.paused) continue
+                if (data.remainingSeconds > 0)  data.remainingSeconds--
 
                 PlayerDataManager.handleTimeCheck(player, data)
             }
         }
-
     }
 
     private fun checkResetTime() {
         val now = ZonedDateTime.now(java.time.ZoneId.of(ConfigManager.config.timezone))
         if (nextResetTime != null && now.isAfter(nextResetTime)) {
 
-            for ((uuid, data) in PlayerDataManager.all()) {
-                data.remainingSeconds = ConfigManager.config.dailyTime.toLong()
-                PlayerDataManager.set(uuid, data)
+            for ((_, data) in PlayerDataManager.all()) {
+                val newTime = data.remainingSeconds + ConfigManager.config.dailyTime.toLong()
+                data.remainingSeconds = newTime.coerceAtMost(ConfigManager.config.maxHours * 3600L  )
             }
 
             PlayerDataManager.save()
