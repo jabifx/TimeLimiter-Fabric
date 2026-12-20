@@ -71,7 +71,6 @@ object ServerEvents {
                     println("[SERVER] Acción desconocida: $action -> Args: $args")
                 }
             }
-            NetworkHandler.sendOpenGui(sender)
         }
 
         ServerPlayNetworking.registerGlobalReceiver(RequestPlayersC2SPayload.ID) { payload, context ->

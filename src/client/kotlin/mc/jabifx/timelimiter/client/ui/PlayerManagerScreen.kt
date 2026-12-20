@@ -4,7 +4,6 @@ import io.wispforest.owo.ui.base.BaseOwoScreen
 import io.wispforest.owo.ui.component.Components
 import io.wispforest.owo.ui.component.LabelComponent
 import io.wispforest.owo.ui.component.TextBoxComponent
-import io.wispforest.owo.ui.component.CheckboxComponent
 import io.wispforest.owo.ui.container.Containers
 import io.wispforest.owo.ui.container.FlowLayout
 import io.wispforest.owo.ui.core.*
@@ -182,7 +181,6 @@ class PlayerManagerScreen : BaseOwoScreen<FlowLayout>() {
             }
         }
 
-        println("[DEBUG] Jugador seleccionado: $name (${if(isOnline) "Online" else "Offline"})")
     }
 
     private fun createPlayerCard(playerId: UUID, playerName: String, remainingSeconds: Int): Component? {
@@ -329,7 +327,6 @@ class PlayerManagerScreen : BaseOwoScreen<FlowLayout>() {
     override fun build(root: FlowLayout) {
         val player: ClientPlayerEntity = MinecraftClient.getInstance().player ?: return
         val players = ClientPlayerDataStore.players
-        println(players)
 
         root.surface(Surface.VANILLA_TRANSLUCENT)
         root.gap(10)
@@ -504,7 +501,7 @@ class PlayerManagerScreen : BaseOwoScreen<FlowLayout>() {
                                                 .margins(Insets.of(8, 4, 0, 0))
                                         )
                                         .child(
-                                            Components.checkbox(Text.literal("Time=0"))
+                                            Components.checkbox(Text.literal("Out of time"))
                                                 .onChanged { checked ->
                                                     filterOnlineZeroTime = checked
                                                     refreshOnlinePlayers()
@@ -545,7 +542,7 @@ class PlayerManagerScreen : BaseOwoScreen<FlowLayout>() {
                                                 .margins(Insets.of(8, 4, 0, 0))
                                         )
                                         .child(
-                                            Components.checkbox(Text.literal("Time=0"))
+                                            Components.checkbox(Text.literal("Out of time"))
                                                 .onChanged { checked ->
                                                     filterOfflineZeroTime = checked
                                                     refreshOfflinePlayers()

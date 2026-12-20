@@ -11,6 +11,7 @@ class Timelimiter : ModInitializer {
 
     override fun onInitialize() {
         ConfigManager.load()
+        ConfigManager.save()
         PlayerDataManager.load()
         CommandHandler.register()
         ServerEvents.register()

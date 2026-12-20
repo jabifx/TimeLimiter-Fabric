@@ -1,8 +1,8 @@
 package mc.jabifx.timelimiter.data
 
-import java.nio.file.*
+import com.google.gson.Gson
 import kotlinx.serialization.*
-import kotlinx.serialization.json.*
+import java.io.File
 import java.time.*
 
 @Serializable
@@ -15,7 +15,7 @@ data class ModConfig(
     val barStyle: String = "NOTCHED_10",
     val commandPrefix: String = "tl",
     val outOfTime: String = "§c¡Ya no te queda tiempo de juego por hoy!",
-    val barFormat: String = "💀 §fTiempo de juego: §l§b%HH%:%MM%:%SS%",
+    val barFormat: String = "⌛ §fTiempo de juego: §l§b%HH%:%MM%:%SS%",
     val baseCommandMessage: String = "§f⏰ Reinicio diario a las §l§b%RESET_TIME%§f, queda §l§b%TIME_LEFT%",
     val checkCommandMessage: String = "§fJugador §l§b%PLAYER% §ftiene §l§b%TIME_LEFT% §fde tiempo restante.",
     val resetPlayerMessage: String = "§fTiempo reiniciado para §l§b%PLAYER%§f.",
@@ -28,18 +28,27 @@ data class ModConfig(
     val resumeAllMessage: String = "§fTodos los jugadores han sido reanudados."
 )
 
+// cuando se entra y ya existe el jugador, cuando no tienes el mod cliente no te sale la bossbar
+
 object ConfigManager {
-    private val configPath = Paths.get("config/TimeLimiter/config.json")
+    private val gson = Gson()
+    private val file = File("config/TimeLimiter/config.json")
     var config: ModConfig = ModConfig()
 
     fun load() {
-        if (Files.exists(configPath)) {
-            val text = Files.readString(configPath)
-            config = Json.decodeFromString(text)
+        if (!file.exists()) {
+            file.parentFile.mkdirs()
+            save()
+        } else {
+            file.reader().use { reader ->
+                config = gson.fromJson(reader, ModConfig::class.java)
+            }
         }
-        else {
-            Files.createDirectories(configPath.parent)
-            Files.writeString(configPath, Json.encodeToString(config))
+    }
+
+    fun save() {
+        file.writer().use { writer ->
+            gson.toJson(config, writer)
         }
     }
 
